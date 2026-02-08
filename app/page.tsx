@@ -1,65 +1,120 @@
-import Image from "next/image";
+'use client';
+import { useEffect, useState } from 'react';
+import { FacultyData } from '@/components/types';
+import FacultyHeader from '@/components/FacultyHeader';
+import AboutMeSection from '@/components/AboutMeSection';
+import EducationSection from '@/components/sections/EducationSection';
+import WorkExperienceSection from '@/components/sections/WorkExperienceSection';
+import JournalPapersSection from '@/components/sections/JournalPapersSection';
+import ConferencePapersSection from '@/components/sections/ConferencePapersSection';
+import {
+  PhDCandidatesSection,
+  ProjectSupervisionSection,
+  TeachingEngagementSection,
+  WorkshopsConferencesSection,
+  InstituteActivitiesSection,
+  DepartmentActivitiesSection,
+  ConferenceSessionChairsSection,
+  JournalReviewersSection,
+  TalksLecturesSection,
+} from '@/components/sections/AdditionalSections';
+import {
+  BookChaptersSection,
+  EditedBooksSection,
+  TextbooksSection,
+  PatentsSection,
+  MembershipsSection,
+} from '@/components/sections/PublicationsSections';
 
-export default function Home() {
+export default function FacultyDetailsDisplay() {
+  const [data, setData] = useState<FacultyData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const res = await fetch('https://admin.nitp.ac.in/api/faculty?type=balaji.cs@nitp.ac.in');
+
+        if (!res.ok) {
+          throw new Error(`HTTP error! status: ${res.status}`);
+        }
+
+        const result: FacultyData = await res.json();
+        setData(result);
+        console.log(result);
+
+      } catch (err: any) {
+        setError(err.message || 'Failed to fetch data');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-black flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-16 w-16 border-b-2 border-gray-400"></div>
+          <p className="mt-4 text-gray-200 text-lg">Loading faculty information...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-black flex items-center justify-center p-4">
+        <div className="bg-red-500/10 backdrop-blur-lg border border-red-500/30 rounded-2xl p-8 max-w-md">
+          <h2 className="text-2xl font-bold text-red-400 mb-4">Error Loading Data</h2>
+          <p className="text-red-200/80">{error}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-black flex items-center justify-center">
+        <p className="text-gray-200">No data available</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-black py-6 sm:py-8 md:py-12 px-3 sm:px-4 md:px-6">
+      <div className="max-w-7xl mx-auto">
+        <main>
+          {/* Faculty Header */}
+          <FacultyHeader profile={data.profile} />
+
+          {/* About Me Section */}
+          <AboutMeSection aboutMe={data.about_me} />
+
+          {/* Render all sections with show more/less functionality */}
+          <EducationSection items={data.education} />
+          <WorkExperienceSection items={data.work_experience} />
+          <JournalPapersSection items={data.journal_papers} />
+          <ConferencePapersSection items={data.conference_papers} />
+          <PhDCandidatesSection items={data.phd_candidates} />
+          <ProjectSupervisionSection items={data.project_supervision} />
+          <TeachingEngagementSection items={data.teaching_engagement} />
+          <WorkshopsConferencesSection items={data.workshops_conferences} />
+          <InstituteActivitiesSection items={data.institute_activities} />
+          <DepartmentActivitiesSection items={data.department_activities} />
+          <ConferenceSessionChairsSection items={data.conference_session_chairs} />
+          <JournalReviewersSection items={data.international_journal_reviewers} />
+          <TalksLecturesSection items={data.talks_and_lectures} />
+          <BookChaptersSection items={data.book_chapters} />
+          <EditedBooksSection items={data.edited_books} />
+          <TextbooksSection items={data.textbooks} />
+          <PatentsSection items={data.patents} />
+          <MembershipsSection items={data.memberships} />
+        </main>
+      </div>
     </div>
   );
 }
